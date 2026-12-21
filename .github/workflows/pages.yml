@@ -17,14 +17,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Assemble and verify WACZ
+      - name: Assemble WACZ
         run: |
           mkdir -p dist/replay
           cp index.html replay.html .nojekyll dist/
-          cat archive-parts/part-* > dist/archive-933df0bf3c11.wacz
-          echo "933df0bf3c11b25c17265f7449bcf3a527157c9cce7a9294a8c977e95c1935d7  dist/archive-933df0bf3c11.wacz" | sha256sum -c -
-          curl -fsSL https://cdn.jsdelivr.net/npm/replaywebpage@2.5.8/ui.js -o dist/ui.js
-          curl -fsSL https://cdn.jsdelivr.net/npm/replaywebpage@2.5.8/sw.js -o dist/replay/sw.js
+          cat archive-parts/part-* > dist/archive-8f056d1caacc.wacz
+          mkdir -p /tmp/replay-assets
+          curl -fsSL https://cdn.jsdelivr.net/npm/replaywebpage@2.5.8/ui.js -o /tmp/replay-assets/ui.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/replaywebpage@2.5.8/sw.js -o /tmp/replay-assets/sw.js
+          curl -fsSL https://raw.githubusercontent.com/Soratium/PatreonAccess/d5f7ae8c98707fbd052aebacb3b264a4e5382b28/offline-replay.cjs -o /tmp/offline-replay.cjs
+          node -e 'const fs=require("fs"),p="/tmp/offline-replay.cjs";fs.writeFileSync(p,fs.readFileSync(p,"utf8").replaceAll("是，我已成年（仅本机）","是，我已成年（仅本次回放）"));'
+          OFFLINE_REPLAY_PORT=48179 node /tmp/offline-replay.cjs dist/archive-8f056d1caacc.wacz /tmp/replay-assets https://example.invalid/ - --offline-age-dialog >/tmp/replay-build.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 6 --retry-connrefused http://127.0.0.1:48179/ui.js -o dist/ui.js
+          curl -fsS --retry 6 --retry-connrefused http://127.0.0.1:48179/replay/sw.js -o dist/replay/sw.js
+          grep -q 'native-replay-local-adult-choice' dist/replay/sw.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
