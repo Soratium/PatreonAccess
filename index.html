@@ -1,53 +1,9 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>PatreonAcesse · 帖子存档</title>
-<style>
-:root{color-scheme:dark;--bg:#161617;--card:#202022;--line:#353539;--text:#f4f4f5;--muted:#aaaab3;--accent:#b0cef8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main,header{max-width:770px;margin:auto;padding:20px 16px}header{padding-bottom:0}
-header small,time,.muted{color:var(--muted)}h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:7px 0 12px}a{color:var(--accent);text-underline-offset:3px}
-nav{display:flex;gap:10px 18px;flex-wrap:wrap;margin-block:10px}input{width:100%;font:inherit;background:#262628;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}article{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--card);margin:0 0 15px;scroll-margin-block-start:14px}
-summary{cursor:pointer;padding:14px 16px;display:block}summary::-webkit-details-marker{display:none}summary strong{display:block;font-size:18px;line-height:1.4;margin:3px 0 6px;overflow-wrap:anywhere}.body{padding:0 16px 16px}.copy{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 16px}
-.cover{width:100%;height:auto;max-height:620px;object-fit:contain;display:block;background:#111}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}.grid img{width:100%;height:auto;display:block;background:#111;border-radius:5px}.more{font-size:13px;color:var(--accent)}details[open] .more{display:none}footer{padding:12px 0;color:var(--muted)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-</style></head><body><header>
-<small>网页存档 · 非 Patreon 官方页面</small><h1>TararaTarako · 帖子存档</h1>
-<nav aria-label="存档链接"><a href="feed-view-account-redacted.wacz">下载脱敏 WACZ</a><a href="replay.html">打开原始回放</a></nav></header>
-<main><label for="query">搜索标题和正文</label><input id="query" type="search" placeholder="输入关键词"><p class="muted" id="stats" role="status">正在打开存档…</p><section id="posts" aria-label="帖子"></section><footer>只展示这份存档实际录到的资料。未录到的正文或图片不补造。</footer></main>
-<script type="module">
-const el=(name,text,cls)=>{const n=document.createElement(name);if(text)n.textContent=text;if(cls)n.className=cls;return n};
-const root=document.querySelector('#posts'),stats=document.querySelector('#stats'),q=document.querySelector('#query');
-const validImage=x=>typeof x==='string'&&/^media\/[0-9a-f]{64}\.(jpg|png|gif|webp|avif)$/.test(x);
-function picture(src,cls){const img=el('img',null,cls);img.src=src;img.alt='存档图片';img.loading='lazy';img.decoding='async';return img}
-function card(p){
- const a=el('article');a.id='post-'+p.id;
- const d=el('details'),s=el('summary'),date=el('time');date.dateTime=p.published||'';date.textContent=(p.published||'').slice(0,10);
- const images=(p.images||[]).filter(validImage);
- s.append(date,el('strong',p.title),el('span','展开帖子 · '+images.length+' 张存档图片','more'));
- d.append(s);
- const body=el('div',null,'body');
- if(p.body?.kind==='excerpt')body.append(el('small','仅录到预览文字','muted'));
- body.append(el('p',p.body?.text||'这份存档没有录到可读正文。',p.body?.text?'copy':'muted'));
- const original=el('a','查看原帖');original.href='https://www.patreon.com/posts/'+p.id;original.rel='noreferrer noopener';body.append(original);
- const grid=el('div',null,'grid');body.append(grid);d.append(body);a.append(d);
- let built=false;
- d.addEventListener('toggle',()=>{
-  if(!d.open||built)return;
-  built=true;
-  for(const src of images.slice(1)){const link=el('a');link.href=src;link.setAttribute('aria-label','打开原始存档图片');link.append(picture(src));grid.append(link)}
- });
- if(images.length){const c=el('a');c.href=images[0];c.setAttribute('aria-label','打开封面原图');c.append(picture(images[0],'cover'));a.prepend(c)}
- return a
-}
-try{
- const response=await fetch('./feed.json');if(!response.ok)throw new Error('feed unavailable');
- const data=await response.json();
- const posts=data.posts.filter(p=>typeof p.title==='string'&&/^\d+$/.test(p.id));
- const items=posts.map(p=>[p,card(p)]);
- root.append(...items.map(x=>x[1]));
- const update=()=>{const v=q.value.trim().toLocaleLowerCase();let n=0;for(const [p,node] of items){const keep=!v||(p.title+' '+(p.body?.text||'')).toLocaleLowerCase().includes(v);node.hidden=!keep;if(keep)n++}stats.textContent=n+' / '+posts.length+' 篇存档帖子'};
- const jump=()=>{const id=location.hash.slice(1);if(!/^post-\d+$/.test(id))return;const a=document.getElementById(id);if(a){a.querySelector('details').open=true;a.scrollIntoView()}};
- q.addEventListener('input',update);window.addEventListener('hashchange',jump);update();jump();
-}catch{stats.textContent='信息流暂时无法读取。可使用页面上方的 WACZ 下载。'}
-</script></body></html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatreonAccess · 网页存档回放</title>
+<style>html,body{margin:0;background:#171717}replay-web-page{display:block;height:100dvh}</style>
+<script src="./ui.js"></script>
+<replay-web-page source="./archive-933df0bf3c11.wacz" url=""></replay-web-page>
+</html>

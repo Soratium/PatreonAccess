@@ -17,19 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Reassemble and verify the archive
+      - name: Assemble and verify WACZ
         run: |
-          set -euo pipefail
           mkdir -p dist/replay
           cp index.html replay.html .nojekyll dist/
-          cp replay/sw.js dist/replay/
-          cat archive-parts/part-* > dist/feed-view-account-redacted.wacz
-          printf '%s  %s\n' '213f981b1e66dec7e9ad1b9c354ee3ac82a52827f6cabb8a0f8577488268a236' dist/feed-view-account-redacted.wacz | sha256sum -c -
-      - name: Build the offline feed from captured data
-        shell: pwsh
-        run: ./build-feed.ps1 -Archive dist/feed-view-account-redacted.wacz -Output dist
+          cat archive-parts/part-* > dist/archive-933df0bf3c11.wacz
+          echo "933df0bf3c11b25c17265f7449bcf3a527157c9cce7a9294a8c977e95c1935d7  dist/archive-933df0bf3c11.wacz" | sha256sum -c -
+          curl -fsSL https://cdn.jsdelivr.net/npm/replaywebpage@2.5.8/ui.js -o dist/ui.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/replaywebpage@2.5.8/sw.js -o dist/replay/sw.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v4
