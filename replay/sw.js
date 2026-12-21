@@ -1,7 +1,7 @@
 /* Anonymous replay compatibility only. The downloaded archive stays byte-for-byte intact. */
 const addListener = self.addEventListener.bind(self);
 const anonymousSession={
-  impersonation_status:null,is_admin:false,actor:null,user_id:null,acting_as_user_id:null,
+  csrf_signature:"",hashed_session_id:"",request_uuid:"",impersonation_status:null,is_admin:false,actor:null,user_id:null,acting_as_user_id:null,
   locale:"zh-CN",color_scheme_selection:null,default_user_currency:null,enterprise_user_type:null,
   show_moderation_hub_creator:false,show_moderation_hub_member:false,moderation_hub_tabs:[],
   is_merged_via_onboarding:false,show_message_unified_inbox:false,show_nav_m1:false
