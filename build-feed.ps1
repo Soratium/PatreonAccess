@@ -3,6 +3,12 @@ $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression
 $z=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Archive).Path)
 $wr=$z.GetEntry('archive/data.warc.gz').Open()
+if(!$wr.CanSeek){
+ $temporary=[IO.MemoryStream]::new()
+ try{$wr.CopyTo($temporary)}finally{$wr.Dispose()}
+ $temporary.Position=0
+ $wr=$temporary
+}
 $utf=[Text.Encoding]::UTF8
 $lat=[Text.Encoding]::Latin1
 $nl=[string][char]13+[char]10+[char]13+[char]10
