@@ -21,10 +21,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/replay
-          cp index.html .nojekyll dist/
+          cp index.html replay.html .nojekyll dist/
           cp replay/sw.js dist/replay/
           cat archive-parts/part-* > dist/feed-view-account-redacted.wacz
           printf '%s  %s\n' '213f981b1e66dec7e9ad1b9c354ee3ac82a52827f6cabb8a0f8577488268a236' dist/feed-view-account-redacted.wacz | sha256sum -c -
+      - name: Build the offline feed from captured data
+        shell: pwsh
+        run: ./build-feed.ps1 -Archive dist/feed-view-account-redacted.wacz -Output dist
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
