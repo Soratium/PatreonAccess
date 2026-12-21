@@ -1,0 +1,32 @@
+name: Publish archive replay
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Reassemble and verify the archive
+        run: |
+          set -euo pipefail
+          mkdir -p dist/replay
+          cp index.html .nojekyll dist/
+          cp replay/sw.js dist/replay/
+          cat archive-parts/part-* > dist/feed-view-account-redacted.wacz
+          printf '%s  %s\n' '213f981b1e66dec7e9ad1b9c354ee3ac82a52827f6cabb8a0f8577488268a236' dist/feed-view-account-redacted.wacz | sha256sum -c -
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
